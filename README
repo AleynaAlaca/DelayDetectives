@@ -1,0 +1,57 @@
+# DelayDetectives
+
+**SE3513 Introduction to Machine Learning** — Predicting Flight Arrival Delays
+
+Predict how late a US domestic flight will arrive, using only information that is known before the flight.
+Models are compared against a simple median baseline. The final model will be used in a website.
+
+- **Data:** [2015 Flight Delays and Cancellations](https://www.kaggle.com/datasets/usdot/flight-delays) (USDOT, CC0). Not stored in this repo.
+- **Split:** by day, stratified by month — in every month, 70% of the days go to train, 15% to validation, 15% to test (all flights of a day stay together). This replaced a first month-based split (train Jan–Aug, validation Sep–Oct, test Nov–Dec), which gave very different parts; see [Phase 3](reports/phase3_report.md).
+- **Tasks:**
+  - Regression: arrival delay in minutes (metric: MAE)
+  - Classification: will the flight be more than 15 minutes late? (metrics: accuracy, precision, recall, F1, ROC-AUC)
+
+## Repository layout
+
+| Folder | Content |
+|---|---|
+| `src/` | Code for each phase, run on Kaggle (`phase0_...py`, `phase1_...py`, ...) |
+| `reports/` | One report per phase |
+| `results/` | Small outputs: tables and plots |
+| `model/` | Final models and tables for the website (Phase 8); used with `src/predict.py` |
+| `docs/` | Original project plan |
+
+## Progress
+
+| Phase | Content | Status | Report |
+|---|---|---|---|
+| 0 | Environment & setup | ✅ Done | [phase0_report.md](reports/phase0_report.md) |
+| 1 | Data audit | ✅ Done | [phase1_report.md](reports/phase1_report.md) |
+| 2 | October airport code fix | ✅ Done | [phase2_report.md](reports/phase2_report.md) |
+| 3 | Cleaning, filtering, split | ✅ Done | [phase3_report.md](reports/phase3_report.md) |
+| 4 | Preprocessing | ✅ Done | [phase4_report.md](reports/phase4_report.md) |
+| 5 | Regression model comparison (validation only) | ✅ Done | [phase5_report.md](reports/phase5_report.md) |
+| 6 | Classification model comparison (validation only) | ✅ Done | [phase6_report.md](reports/phase6_report.md) |
+| 6b | Feature engineering (validation only) | ✅ Done | [phase6b_report.md](reports/phase6b_report.md) |
+| 7 | Final test evaluation | ✅ Done | [phase7_report.md](reports/phase7_report.md) |
+| 8 | Model export for the website | ✅ Done | [phase8_report.md](reports/phase8_report.md) |
+| 9 | Presentation charts | ⏳ | |
+
+## Reproducing
+
+Code runs on Kaggle notebooks (one notebook per phase). Inputs are attached with **Add Input**; a notebook's output becomes available to the next phases only after **Save Version → Save & Run All**.
+
+| Phase | Inputs (Add Input) |
+|---|---|
+| 0 | `usdot/flight-delays` dataset |
+| 1 | Phase 0 output (`flights.parquet`), `usdot/flight-delays` |
+| 2 | Phase 0 output (`flights.parquet`), `usdot/flight-delays` |
+| 3 | Phase 2 output (`flights_fixed.parquet`) |
+| 4 | Phase 3 output (`train/val.parquet`) |
+| 5, 6, 6b | Phase 3 output, Phase 4 output (`preprocess.py`) |
+| 7 | Phase 3, Phase 4, Phase 6b output (`features.py`) |
+| 8 | Phase 3, Phase 4, Phase 6b, Phase 7 output (`phase7_test_predictions.parquet`), `usdot/flight-delays` |
+
+**Always attach the latest saved version of an input.** Kaggle pins the version that was attached; after re-running an earlier phase, update the input version in the next notebook (an old Phase 3 version once gave Phase 5 the old month-based split).
+Shared code lives in one place: `src/preprocess.py`, `src/features.py`, `src/predict.py`.
+Library versions: [requirements.txt](requirements.txt). Random seed: `42`.

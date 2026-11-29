@@ -1,0 +1,30 @@
+# --- Data files (never committed; kept on Kaggle / locally) ---
+data/
+*.csv
+*.parquet
+*.zip
+# Allow small CSVs we produce (result tables, website tables)
+!results/*.csv
+!model/*.csv
+
+# --- Model files (only the final models in model/ are kept) ---
+*.joblib
+*.pkl
+!model/*.joblib
+
+# --- Python / Jupyter ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# --- Kaggle credentials (secret!) ---
+kaggle.json
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

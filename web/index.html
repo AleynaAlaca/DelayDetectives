@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DelayDetectives — flight delay risk</title>
+  <meta name="description" content="Estimate the risk that a US domestic flight arrives more than 15 minutes late.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23f5b92e' stroke-width='3'/%3E%3Cpath d='M19.5 19.5 26 26' stroke='%23f5b92e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#flight-form">Skip to the flight form</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./" aria-label="DelayDetectives home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7"></rect>
+          <circle cx="14" cy="14" r="7"></circle>
+          <path d="M19.5 19.5 26 26"></path>
+        </svg>
+        <span>Delay<b>Detectives</b></span>
+      </a>
+      <nav class="site-nav" aria-label="Page sections">
+        <a href="#read">Reading the result</a>
+        <a href="#about">About the model</a>
+        <a href="https://github.com/AleynaAlaca/DelayDetectives" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">US domestic flights</p>
+      <h1>How risky is your flight?</h1>
+      <p class="lede">Pick a flight. We estimate the chance that it arrives more than 15 minutes late, from the pattern of 5.7 million flights flown in 2015.</p>
+    </section>
+
+    <section class="tool" aria-label="Delay risk check">
+      <form id="flight-form" class="card form-card" novalidate>
+        <h2>Your flight</h2>
+
+        <div class="field">
+          <label for="airline">Airline</label>
+          <div class="select-wrap">
+            <select id="airline" name="airline" required disabled>
+              <option value="">Loading airlines…</option>
+            </select>
+          </div>
+          <p class="field-error" id="airline-error" hidden></p>
+        </div>
+
+        <div class="route-row">
+          <div class="field combo" id="origin-combo">
+            <label for="origin">From</label>
+            <input id="origin" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                   aria-autocomplete="list" aria-expanded="false" aria-controls="origin-list"
+                   placeholder="Airline first" disabled>
+            <ul id="origin-list" role="listbox" aria-label="Departure airports" hidden></ul>
+            <p class="field-error" id="origin-error" hidden></p>
+          </div>
+
+          <button type="button" id="swap" class="swap" aria-label="Swap departure and arrival airports" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11m0 0-3.5-3.5M18 7l-3.5 3.5M17 17H6m0 0 3.5-3.5M6 17l3.5 3.5"/></svg>
+          </button>
+
+          <div class="field combo" id="destination-combo">
+            <label for="destination">To</label>
+            <input id="destination" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                   aria-autocomplete="list" aria-expanded="false" aria-controls="destination-list"
+                   placeholder="Origin first" disabled>
+            <ul id="destination-list" role="listbox" aria-label="Arrival airports" hidden></ul>
+            <p class="field-error" id="destination-error" hidden></p>
+          </div>
+        </div>
+
+        <div class="when-row">
+          <div class="field">
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" required>
+            <p class="field-error" id="date-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="time">Departure <span class="label-note">local time</span></label>
+            <input id="time" name="time" type="time" step="300" value="09:00" required>
+            <p class="field-error" id="time-error" hidden></p>
+          </div>
+        </div>
+
+        <button type="submit" class="primary" id="submit">Check delay risk</button>
+
+        <div class="examples">
+          <span class="examples-label">Or try an example</span>
+          <div class="chips" id="examples"></div>
+        </div>
+      </form>
+
+      <section id="result" class="card result-card" aria-live="polite" aria-label="Result">
+        <div class="result-empty">
+          <div class="board board-empty" aria-hidden="true">
+            <div><span>Flight</span><b>— —</b></div>
+            <div><span>From</span><b>— — —</b></div>
+            <div><span>To</span><b>— — —</b></div>
+            <div><span>Dep</span><b>— : —</b></div>
+            <div><span>Arr</span><b>— : —</b></div>
+          </div>
+          <h2>No flight checked yet</h2>
+          <p>Fill in the five fields and the delay risk appears here: a risk level, the chance of a delay over 15 minutes and the expected arrival.</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="read" class="section">
+      <h2>Reading the result</h2>
+      <p class="section-lede">The risk level is the most reliable part of the answer. This is how often flights at each level were really more than 15 minutes late, measured on days the model had never seen.</p>
+      <div class="levels" id="levels"></div>
+      <p class="fineprint">Even at high risk, most flights arrive on time. Read the result as a risk, not as a yes or no.</p>
+    </section>
+
+    <section id="about" class="section">
+      <h2>About the model</h2>
+      <div class="about-grid">
+        <div class="about-col">
+          <h3>What it looks at</h3>
+          <ul class="ticks">
+            <li>The airline and the route</li>
+            <li>The time of day and the day of the week</li>
+            <li>The season and the distance to the nearest US holiday</li>
+            <li>How busy both airports usually are at that hour</li>
+          </ul>
+        </div>
+        <div class="about-col">
+          <h3>What it cannot know</h3>
+          <ul class="crosses">
+            <li>The weather on the day</li>
+            <li>Whether the aircraft's previous flight is late</li>
+            <li>Air traffic or technical problems</li>
+            <li>Anything that changed after 2015</li>
+          </ul>
+        </div>
+      </div>
+      <dl class="facts" id="facts"></dl>
+      <p class="fineprint">A prediction for a future date means “how did flights like this one behave in 2015?”. Arrival times are estimated from the route's usual schedule and shown in the local time of the arrival airport.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>SE3513 Introduction to Machine Learning · DelayDetectives</span>
+      <span>Data: <a href="https://www.kaggle.com/datasets/usdot/flight-delays" rel="noopener">2015 Flight Delays and Cancellations</a> (US DOT)</span>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
