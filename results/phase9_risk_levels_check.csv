@@ -1,0 +1,4 @@
+risk,flights,predicted,really_delayed,share
+Low,501147,0.0938,0.1128,0.6118
+Medium,205809,0.2247,0.2164,0.2512
+High,112227,0.4075,0.3541,0.137
